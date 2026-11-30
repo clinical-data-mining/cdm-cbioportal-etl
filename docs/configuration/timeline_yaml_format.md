@@ -184,9 +184,11 @@ Typical usage:
 
 - Optional, defaults to `false`
 - When `true`, the batch script passes `--truncate_by_os_date` to the deidentification script
-- Any `START_DATE` or `STOP_DATE` after the patient's `OS_DATE` (date of death, otherwise last contact date) is clipped to `OS_DATE`
+- Any `START_DATE` or `STOP_DATE` after the patient's `OS_DATE` is clipped to `OS_DATE`
+- `OS_DATE` is the date of death for deceased patients and the last contact date for everyone else, so living patients are clipped at their last contact too
+- Patients with neither date are not truncated
 
-Currently enabled for `treatment`, `radiation`, and `surgery`. Without it, events can appear after a patient's date of death.
+Currently enabled for `treatment`, `radiation`, and `surgery`. Without it, events can appear after a patient's date of death or last contact.
 
 ### `output_table`
 
