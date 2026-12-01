@@ -7,7 +7,9 @@ Processing steps:
 1. Loads timeline data from Databricks
 2. Merges with anchor dates and OS dates
 3. Removes invalid future dates (sets to null)
-4. Optionally truncates dates that exceed OS_DATE
+4. Optionally (deceased patients only) truncates STOP_DATE to the date of death
+   and drops events that start after death
+   Then ensures STOP_DATE is never before START_DATE (always applied)
 5. Calculates deidentified dates (days from anchor)
 6. Saves PHI version to Databricks volume
 7. Saves deidentified version to GPFS
@@ -22,7 +24,7 @@ Medications (patient-level):
     --fname_output_volume=/Volumes/path/data_timeline_treatment_phi.tsv \
     --fname_output_gpfs=/gpfs/path/data_timeline_treatment.txt \
     --columns_cbio="PATIENT_ID,START_DATE,STOP_DATE,EVENT_TYPE,SUBTYPE,TREATMENT_TYPE,AGENT" \
-    --truncate_by_os_date
+    --truncate_by_death_date
 
 Labs (patient-level):
   python pipeline/timeline/cbioportal_timeline_deidentify.py \
@@ -58,6 +60,7 @@ from lib.utils import constants, detect_header_row_count
 COLS_ORDER_GENERAL = constants.COLS_ORDER_GENERAL
 COL_ANCHOR_DATE = constants.COL_ANCHOR_DATE
 COL_OS_DATE = 'OS_DATE'
+COL_DEATH_DATE = 'PT_DEATH_DTE'
 COL_ID = 'MRN'
 
 # Fixed table names (configured upstream)
@@ -137,10 +140,10 @@ def process_df_os(df, col_id=COL_ID, col_os_date=COL_OS_DATE):
         col_os_date: Column name for OS date
 
     Returns:
-        DataFrame with standardized MRN and OS_DATE columns
+        DataFrame with standardized MRN, OS_DATE and PT_DEATH_DTE columns
     """
-    df_os = df[[col_id, col_os_date]].copy()
-    df_os.columns = ['MRN', COL_OS_DATE]
+    df_os = df[[col_id, col_os_date, COL_DEATH_DATE]].copy()
+    df_os.columns = ['MRN', COL_OS_DATE, COL_DEATH_DATE]
 
     return df_os
 
@@ -303,11 +306,11 @@ def main():
         help="Comma-separated list of columns for final cBioPortal output"
     )
     parser.add_argument(
-        "--truncate_by_os_date",
+        "--truncate_by_death_date",
         action="store_true",
-        dest="truncate_by_os_date",
+        dest="truncate_by_death_date",
         default=False,
-        help="If set, truncate START_DATE and STOP_DATE that exceed OS_DATE"
+        help="If set, for deceased patients clip STOP_DATE to the date of death and drop events that start after it"
     )
     parser.add_argument(
         "--merge_level",
@@ -352,7 +355,7 @@ def main():
     print(f"Output volume (PHI): {args.fname_output_volume}")
     print(f"Output GPFS (deid): {args.fname_output_gpfs}")
     print(f"Merge level: {args.merge_level}")
-    print(f"Truncate by OS_DATE: {args.truncate_by_os_date}")
+    print(f"Truncate by death date: {args.truncate_by_death_date}")
     print(f"cBioPortal columns: {list_cols_cbio_timeline}")
     print("=" * 80)
 
@@ -463,25 +466,45 @@ def main():
     print(f'Number of patients affected: {patients_future_dates}')
 
     # =========================================================================
-    # 7. Truncate dates by OS_DATE if requested
+    # 7. Truncate dates by date of death if requested
     # =========================================================================
-    if args.truncate_by_os_date:
-        print('\nTruncating dates by OS_DATE...')
-        logic_fix_start = df_f['START_DATE_FORMATTED_FIXED'] > df_f['OS_DATE']
-        logic_fix_stop = df_f['STOP_DATE_FORMATTED_FIXED'] > df_f['OS_DATE']
+    # Applies to deceased patients only. Living patients are never changed.
+    # START_DATE is never moved, because that would place the event on a day
+    # it did not happen.
+    #   - START_DATE after the date of death: impossible event, treated as a
+    #     data error. Both FIXED dates are nulled so the row is dropped from the
+    #     deidentified output (raw dates stay in the PHI table).
+    #   - Otherwise, STOP_DATE after the date of death is clipped to it.
+    # Comparisons are by calendar day, so an event later on the day of death
+    # is not treated as after death.
+    if args.truncate_by_death_date:
+        print('\nTruncating dates by date of death...')
+        start_day = df_f['START_DATE_FORMATTED_FIXED'].dt.normalize()
+        stop_day = df_f['STOP_DATE_FORMATTED_FIXED'].dt.normalize()
+        death_day = df_f[COL_DEATH_DATE].dt.normalize()
 
-        # Truncate to OS_DATE (working on already FIXED columns from future date check)
-        df_f.loc[logic_fix_start, 'START_DATE_FORMATTED_FIXED'] = df_f['OS_DATE']
-        df_f.loc[logic_fix_stop, 'STOP_DATE_FORMATTED_FIXED'] = df_f['OS_DATE']
+        logic_start_after_death = start_day > death_day
+        logic_fix_stop = (stop_day > death_day) & ~logic_start_after_death
 
-        patients_dates_truncated = df_f.loc[logic_fix_start | logic_fix_stop, 'PATIENT_ID'].nunique()
-        rows_truncated_start = logic_fix_start.sum()
-        rows_truncated_stop = logic_fix_stop.sum()
-        print(f'Number of rows with START_DATE truncated to OS_DATE: {rows_truncated_start}')
-        print(f'Number of rows with STOP_DATE truncated to OS_DATE: {rows_truncated_stop}')
-        print(f'Number of patients affected: {patients_dates_truncated}')
+        df_f.loc[logic_fix_stop, 'STOP_DATE_FORMATTED_FIXED'] = df_f.loc[logic_fix_stop, COL_DEATH_DATE]
+        df_f.loc[logic_start_after_death, ['START_DATE_FORMATTED_FIXED', 'STOP_DATE_FORMATTED_FIXED']] = pd.NaT
+
+        print(f'Number of rows with STOP_DATE truncated to date of death: {logic_fix_stop.sum()} '
+              f'({df_f.loc[logic_fix_stop, "PATIENT_ID"].nunique()} patients)')
+        print(f'DATA ERROR: rows with START_DATE after date of death (dropped): {logic_start_after_death.sum()} '
+              f'({df_f.loc[logic_start_after_death, "PATIENT_ID"].nunique()} patients)')
     else:
-        print('\nSkipping OS_DATE truncation (use --truncate_by_os_date to enable)')
+        print('\nSkipping date-of-death truncation (use --truncate_by_death_date to enable)')
+
+    # =========================================================================
+    # 7b. Ensure STOP_DATE is never before START_DATE (always applied)
+    # =========================================================================
+    # Covers source rows that are already inverted, and clipping a STOP_DATE
+    # to a death date earlier in the same day than the START_DATE.
+    logic_stop_before_start = df_f['STOP_DATE_FORMATTED_FIXED'] < df_f['START_DATE_FORMATTED_FIXED']
+    df_f.loc[logic_stop_before_start, 'STOP_DATE_FORMATTED_FIXED'] = df_f.loc[logic_stop_before_start, 'START_DATE_FORMATTED_FIXED']
+    print(f'Number of rows with STOP_DATE before START_DATE (STOP_DATE set to START_DATE): '
+          f'{logic_stop_before_start.sum()} ({df_f.loc[logic_stop_before_start, "PATIENT_ID"].nunique()} patients)')
 
     # =========================================================================
     # 8. Calculate deidentified dates (days from anchor)

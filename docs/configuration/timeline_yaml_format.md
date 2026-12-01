@@ -49,7 +49,7 @@ The batch script uses these fields directly:
 - `source_table_dev`
 - `output_filename`
 - `patient_or_sample`
-- `truncate_by_os_date` (optional)
+- `truncate_by_death_date` (optional)
 - `output_table.catalog`
 - `output_table.schema`
 - the ordered keys of `columns`
@@ -180,15 +180,17 @@ Typical usage:
 - most timeline files are `patient`
 - use `sample` only when the timeline rows are fundamentally sample-specific
 
-### `truncate_by_os_date`
+### `truncate_by_death_date`
 
-- Optional, defaults to `false`
-- When `true`, the batch script passes `--truncate_by_os_date` to the deidentification script
-- Any `START_DATE` or `STOP_DATE` after the patient's `OS_DATE` is clipped to `OS_DATE`
-- `OS_DATE` is the date of death for deceased patients and the last contact date for everyone else, so living patients are clipped at their last contact too
-- Patients with neither date are not truncated
+- Optional, defaults to `false`. Only an unquoted `true` turns it on.
+- When `true`, the batch script passes `--truncate_by_death_date` to the deidentification script
+- Applies to deceased patients only. Living patients' dates are never changed.
+- `STOP_DATE` after the date of death is clipped to the date of death. `START_DATE` is never moved.
+- Events that start after the date of death are data errors: they are dropped from the deidentified file and counted in the log (the PHI table keeps the raw dates)
+- Comparisons are by calendar day, so events on the day of death are kept
+- For every timeline, flag or not, a `STOP_DATE` before its `START_DATE` is set to the `START_DATE`
 
-Currently enabled for `treatment`, `radiation`, and `surgery`. Without it, events can appear after a patient's date of death or last contact.
+Enabled for every timeline except `specimen` and `specimen_surgery`, which set it to `false` so sequencing and specimen dates are never truncated or dropped.
 
 ### `output_table`
 
