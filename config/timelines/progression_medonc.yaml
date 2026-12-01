@@ -1,6 +1,6 @@
 timeline_id: progression_clinical_notes
-source_table_prod: cdsi_eng_phi.cdm_eng_medonc_progression.data_timeline_medonc_progression
-source_table_dev: cdsi_eng_phi.cdm_eng_medonc_progression.data_timeline_medonc_progression
+source_table_prod: cdsi_eng_phi.cdm_eng_medonc_progression.mart_progression_clinical_notes_cbioportal_timeline
+source_table_dev: cdsi_eng_phi.cdm_eng_medonc_progression.mart_progression_clinical_notes_cbioportal_timeline
 output_filename: data_timeline_progression_clinical_notes
 patient_or_sample: patient
 output_table:
@@ -8,11 +8,12 @@ output_table:
   schema: cdm_eng_cbioportal_etl
 table_metadata:
   form_name: Cancer Progression from Clinical Notes
-  table_description: Inference results of cancer progression mentioned in CT, PET,
-    and MRI radiology report impressions
+  table_description: Inference results of cancer progression mentioned in medical
+    oncology clinical notes
   cbio_timeline_reason_for_missing_data: No relevant clinical note available from
     patient database.
-  cbio_timeline_data_source: NLP generated from clinical notes <describe note types>
+  cbio_timeline_data_source: NLP generated from medical oncology clinical notes (initial consults,
+    follow-ups, progress notes)
   for_docs_site_timeline: true
 columns:
   PATIENT_ID:
@@ -33,31 +34,31 @@ columns:
   EVENT_TYPE:
     field_name: EVENT_TYPE
     field_label: Event Type (Progression)
-    field_note: All should be Progression (portal track)
+    field_note: All should be Diagnosis (portal track)
     nlp_derived: false
   SUBTYPE:
     field_name: SUBTYPE
     field_label: Subtype (Progression)
-    field_note: All should be clinical notes (portal sub track)
+    field_note: All should be Progression (Medonc) (portal sub track)
     nlp_derived: false
   SOURCE:
     field_name: SOURCE
     field_label: Source (Progression)
-    field_note: General source of data -- clinical notes
+    field_note: General source of data -- Medonc notes
     nlp_derived: false
   SOURCE_SPECIFIC:
     field_name: SOURCE_SPECIFIC
     field_label: Source Specific (Progression)
-    field_note: <Include note types>
+    field_note: Medical oncology note type (e.g., Initial Consult/Initial Visit,
+      Follow Up - DOM-<service>, Progress Notes)
     nlp_derived: false
   PROGRESSION:
     field_name: PROGRESSION
     field_label: Cancer Progression
-    field_note: 'Binary indication if progression is present in clinical note (''Progressing
-      or Mixed'' or ''Improving or Stable''). Note: patients are predicted to have
-      progression if the ''prog_probability'' is greater than 0.5, however patients
-      with a higher progression probability (closer to 1) are more likely to have
-      progression.'
+    field_note: 'Binary indication if progression is present in clinical note (''Yes''
+      or ''No''). Note: patients are predicted to have progression if the
+      PROGRESSION_PROBABILITY is greater than 0.5, however patients with a higher
+      progression probability (closer to 1) are more likely to have progression.'
     nlp_derived: true
   PROGRESSION_PROBABILITY:
     field_name: PROGRESSION_PROBABILITY
@@ -67,6 +68,6 @@ columns:
   STYLE_COLOR:
     field_name: STYLE_COLOR
     field_label: Style Color (Progression)
-    field_note: Hex color for progression. Green indicates 'Improving or Stable' and
-      red indicates 'Progressing or Mixed'
+    field_note: Hex color for progression. Green indicates 'No' and red indicates
+      'Yes'
     nlp_derived: false
