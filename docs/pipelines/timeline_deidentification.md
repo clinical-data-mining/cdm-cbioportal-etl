@@ -10,7 +10,7 @@ This directory contains scripts for deidentifying timeline data from various dom
 ## Shared Components
 
 ### Fixed Upstream (Configured in code)
-- `FNAME_DEMO`: Demographics table (`cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics`)
+- `FNAME_DEMO`: Demographics table (`cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics`)
 - `FNAME_DEID`: Anchor dates table (`cdsi_prod.cdm_idbw_impact_pipeline_prod.timeline_anchor_dates`)
 - `prod_or_dev`: Environment (configured upstream)
 - `cohort`: Cohort name (configured upstream)

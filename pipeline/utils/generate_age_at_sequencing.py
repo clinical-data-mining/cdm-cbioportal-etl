@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lib.utils import compute_age_at_sequencing
 
 # Table names
-TABLE_DEMO = 'cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics'
+TABLE_DEMO = 'cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics'
 TABLE_SAMPLES = 'cdsi_prod.cdm_impact_pipeline_prod.t03_id_mapping_pathology_sample_xml_parsed'
 
 # Databricks volume configuration
