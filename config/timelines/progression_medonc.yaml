@@ -39,7 +39,7 @@ columns:
   SUBTYPE:
     field_name: SUBTYPE
     field_label: Subtype (Progression)
-    field_note: All should be Progression (portal sub track)
+    field_note: All should be Progression (Clinical Notes) (portal sub track)
     nlp_derived: false
   SOURCE:
     field_name: SOURCE
@@ -68,6 +68,6 @@ columns:
   STYLE_COLOR:
     field_name: STYLE_COLOR
     field_label: Style Color (Progression)
-    field_note: 'Hex color for progression by PROGRESSION_PROBABILITY: #2AA02B (<
-      0.2), #bfe2bf (0.2-0.5), #f2bebe (0.5-0.8), #D62727 (> 0.8)'
+    field_note: 'Hex color for progression by PROGRESSION_PROBABILITY: #2AA02B
+      (green, <= 0.5) or #D62727 (red, > 0.5)'
     nlp_derived: false
