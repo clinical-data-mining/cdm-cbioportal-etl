@@ -1,0 +1,50 @@
+summary_id: smoking_history_summary_patient
+patient_or_sample: patient
+source_table_prod: cdsi_eng_phi.cdm_eng_smoking_history.mart_smoking_pack_year_patient
+source_table_dev: cdsi_eng_phi.cdm_eng_smoking_history.mart_smoking_pack_year_patient
+key_column: MRN
+columns:
+- MRN
+- smoking_status
+- packs_per_day
+- years_smoked
+- pack_years
+date_columns: []
+dest_prod:
+  catalog: cdsi_eng_phi
+  schema: cdm_eng_cbioportal_etl
+  volume_name: cdm_eng_cbioportal_etl_volume
+  filename: smoking_history_summary_patient.tsv
+dest_dev:
+  catalog: cdsi_eng_phi
+  schema: cdm_eng_cbioportal_etl
+  volume_name: cdm_eng_cbioportal_etl_volume_dev
+  filename: smoking_history_summary_patient.tsv
+column_metadata:
+  smoking_status:
+    label: Smoking Status (NLP)
+    datatype: STRING
+    priority: '870'
+    comment: 'Smoking status (Current, Former, Never, Unknown) from structured Epic/IDB data; Unknowns backfilled by 
+    LLM from medical oncology notes. May remain Unknown if the note lacks a smoking section 
+    (mostly notes before 2015). ---SOURCE: IDB, backfilled by NLP from medical oncology notes.'
+    fill_value: Unknown
+  pack_years:
+    label: Pack Years (NLP)
+    datatype: NUMBER
+    priority: '865'
+    comment: 'Number of pack years the patient smoked documented in early clinical note. Pack years is defined by the total number of years the patient smoked multiplied by the packs per day. (Note: the upper bound of any documented range was taken for pack years or packs per day where relevant) --SOURCE: NLP generated from medical oncology notes.'
+    fill_value: NA
+  years_smoked:
+    label: Smoking Duration (NLP)
+    datatype: NUMBER
+    priority: '0'
+    comment: 'Number of years the patient smoked mentioned in early clinical note. (Note: the upper bound of any documented range was taken for pack years or packs per day where relevant) --SOURCE:NLP generated from medical oncology notes.'
+    fill_value: NA
+  packs_per_day:
+    label: Packs Per Day (NLP)
+    datatype: NUMBER
+    priority: '0'
+    comment: 'Number of packs per day the patient smoked mentioned in early clinical note. (Note: the upper bound of any documented range was taken for pack years or packs per day where relevant). 
+    --SOURCE:NLP generated from medical oncology notes.'
+    fill_value: NA
