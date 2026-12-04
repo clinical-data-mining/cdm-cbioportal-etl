@@ -3,6 +3,8 @@ source_table_prod: cdsi_eng_phi.cdm_eng_medonc_progression.mart_progression_clin
 source_table_dev: cdsi_eng_phi.cdm_eng_medonc_progression.mart_progression_clinical_notes_cbioportal_timeline
 output_filename: data_timeline_progression_medonc
 patient_or_sample: patient
+# Over 2 GB as one file for the importer; see docs/configuration/timeline_yaml_format.md
+output_file_parts: 6
 output_table:
   catalog: cdsi_eng_phi
   schema: cdm_eng_cbioportal_etl

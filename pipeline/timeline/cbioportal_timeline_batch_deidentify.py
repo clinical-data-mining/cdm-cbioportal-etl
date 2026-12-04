@@ -32,6 +32,7 @@ def load_timeline_configs(config_dir, production_or_test):
         - output_filename
         - columns (list)
         - patient_or_sample
+        - output_file_parts
     """
     config_path = Path(config_dir)
     if not config_path.exists():
@@ -65,6 +66,7 @@ def load_timeline_configs(config_dir, production_or_test):
                 'output_filename': config['output_filename'],
                 'columns': list(config['columns'].keys()),  # Extract column names
                 'patient_or_sample': config['patient_or_sample'],
+                'output_file_parts': config.get('output_file_parts', 1),
                 'catalog': catalog,
                 'schema': schema
             }
@@ -165,7 +167,8 @@ def run_timeline_deidentification(config_dir, production_or_test, fname_dbx, anc
             f"--merge_level={patient_or_sample}",  # Always pass merge_level
             f"--catalog={catalog}",
             f"--schema={schema}",
-            f"--table_name={table_name}"
+            f"--table_name={table_name}",
+            f"--output_file_parts={config['output_file_parts']}"
         ]
 
         print(f"Source table: {source_table}")
