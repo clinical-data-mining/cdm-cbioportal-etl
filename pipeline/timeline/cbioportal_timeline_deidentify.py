@@ -9,7 +9,6 @@ Processing steps:
 3. Removes invalid future dates (sets to null)
 4. Optionally (deceased patients only) truncates STOP_DATE to the date of death
    and drops events that start after death
-   Then ensures STOP_DATE is never before START_DATE (always applied)
 5. Calculates deidentified dates (days from anchor)
 6. Saves PHI version to Databricks volume
 7. Saves deidentified version to GPFS
@@ -495,16 +494,6 @@ def main():
               f'({df_f.loc[logic_start_after_death, "PATIENT_ID"].nunique()} patients)')
     else:
         print('\nSkipping date-of-death truncation (use --truncate_by_death_date to enable)')
-
-    # =========================================================================
-    # 7b. Ensure STOP_DATE is never before START_DATE (always applied)
-    # =========================================================================
-    # Covers source rows that are already inverted, and clipping a STOP_DATE
-    # to a death date earlier in the same day than the START_DATE.
-    logic_stop_before_start = df_f['STOP_DATE_FORMATTED_FIXED'] < df_f['START_DATE_FORMATTED_FIXED']
-    df_f.loc[logic_stop_before_start, 'STOP_DATE_FORMATTED_FIXED'] = df_f.loc[logic_stop_before_start, 'START_DATE_FORMATTED_FIXED']
-    print(f'Number of rows with STOP_DATE before START_DATE (STOP_DATE set to START_DATE): '
-          f'{logic_stop_before_start.sum()} ({df_f.loc[logic_stop_before_start, "PATIENT_ID"].nunique()} patients)')
 
     # =========================================================================
     # 8. Calculate deidentified dates (days from anchor)

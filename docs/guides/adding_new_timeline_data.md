@@ -116,7 +116,7 @@ Create `config/timelines/your_timeline.yaml` following the template above.
 - Choose appropriate `EVENT_TYPE`
 - Determine if `SUBTYPE` is needed (sub-categories within EVENT_TYPE)
 - Decide which metadata columns to include
-- Set `truncate_by_death_date: true` (all timelines except `specimen` and `specimen_surgery` use it)
+- Consider whether `truncate_by_death_date: true` is needed (currently `treatment` only)
 
 ### Step 4: Run Batch Deidentification
 

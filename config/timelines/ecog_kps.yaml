@@ -3,7 +3,6 @@ source_table_prod: cdsi_prod.cdm_impact_pipeline_prod.t31_epic_ddp_ecog_kps
 source_table_dev: cdsi_prod.cdm_impact_pipeline_prod.t31_epic_ddp_ecog_kps
 output_filename: data_timeline_ecog_kps
 patient_or_sample: patient
-truncate_by_death_date: true
 output_table:
   catalog: cdsi_eng_phi
   schema: cdm_eng_cbioportal_etl

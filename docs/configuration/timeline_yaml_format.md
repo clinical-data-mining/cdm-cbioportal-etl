@@ -188,9 +188,8 @@ Typical usage:
 - `STOP_DATE` after the date of death is clipped to the date of death. `START_DATE` is never moved.
 - Events that start after the date of death are data errors: they are dropped from the deidentified file and counted in the log (the PHI table keeps the raw dates)
 - Comparisons are by calendar day, so events on the day of death are kept
-- For every timeline, flag or not, a `STOP_DATE` before its `START_DATE` is set to the `START_DATE`
 
-Enabled for every timeline except `specimen` and `specimen_surgery`, which set it to `false` so sequencing and specimen dates are never truncated or dropped.
+Currently enabled for `treatment` only.
 
 ### `output_table`
 

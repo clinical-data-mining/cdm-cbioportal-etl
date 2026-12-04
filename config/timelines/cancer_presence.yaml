@@ -3,7 +3,6 @@ source_table_prod: cdsi_eng_phi.cdm_eng_rad_cancer_presence.table_timeline_cance
 source_table_dev: cdsi_eng_phi.cdm_eng_rad_cancer_presence.table_timeline_cancer_presence
 output_filename: data_timeline_cancer_presence
 patient_or_sample: patient
-truncate_by_death_date: true
 output_table:
   catalog: cdsi_eng_phi
   schema: cdm_eng_cbioportal_etl

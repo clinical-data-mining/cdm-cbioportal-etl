@@ -237,7 +237,7 @@ elif STOP_DATE > DEATH_DATE:
     STOP_DATE = DEATH_DATE
 ```
 
-Turned on with `truncate_by_death_date: true`, which every timeline YAML sets except `specimen` and `specimen_surgery` (sequencing and specimen dates are not truncated). Separately, a `STOP_DATE` before its `START_DATE` is always set to the `START_DATE`.
+Turned on with `truncate_by_death_date: true` in a timeline YAML (currently `treatment` only).
 
 ## Output Format
 

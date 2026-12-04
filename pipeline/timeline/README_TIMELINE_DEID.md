@@ -92,10 +92,9 @@ The `--truncate_by_death_date` flag truncates dates at the date of death. It app
   - `START_DATE` is never moved
   - `START_DATE` after date of death → row dropped from the deidentified output and logged as a data error
   - Comparisons are by calendar day
-- **Without flag**: Dates are not truncated
-- **Always, with or without the flag**: if `STOP_DATE < START_DATE`, `STOP_DATE` is set to `START_DATE`, so no event ends before it starts
+- **Without flag**: Dates are not modified
 
-**When to use:** every timeline in `config/timelines/` sets `truncate_by_death_date: true`, except `specimen` and `specimen_surgery` (sequencing and specimen dates are not truncated).
+**When to use:** currently enabled for `treatment` only.
 
 ## Processing Steps
 

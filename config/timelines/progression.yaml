@@ -3,7 +3,6 @@ source_table_prod: cdsi_eng_phi.cdm_eng_rad_progression.table_timeline_radiology
 source_table_dev: cdsi_eng_phi.cdm_eng_rad_progression.table_timeline_radiology_cancer_progression_predictions
 output_filename: data_timeline_progression
 patient_or_sample: patient
-truncate_by_death_date: true
 output_table:
   catalog: cdsi_eng_phi
   schema: cdm_eng_cbioportal_etl
