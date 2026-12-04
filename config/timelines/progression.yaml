@@ -39,17 +39,17 @@ columns:
     nlp_derived: false
   SUBTYPE:
     field_name: SUBTYPE
-    field_label: Subtype (Progession)
-    field_note: All should be Primary (portal sub track)
+    field_label: Subtype (Progression)
+    field_note: All should be Progression (Radiology Reports) (portal sub track)
     nlp_derived: false
   SOURCE:
     field_name: SOURCE
-    field_label: Source (Progession)
-    field_note: General source of data -- Radiolgy report impressions
+    field_label: Source (Progression)
+    field_note: General source of data -- Radiology report impressions
     nlp_derived: false
   SOURCE_SPECIFIC:
     field_name: SOURCE_SPECIFIC
-    field_label: Source Specific (Progession)
+    field_label: Source Specific (Progression)
     field_note: Radiology report including CT, MRI, or PET scans
     nlp_derived: false
   RADIOLOGY_PROCEDURE_NAME:
@@ -60,11 +60,10 @@ columns:
   PROGRESSION:
     field_name: PROGRESSION
     field_label: 'Cancer Progression '
-    field_note: 'Binary indication if progression is present in radiology report impression
-      (''Progressing or Mixed'' or ''Improving or Stable''). Note: patients are predicted
-      to have progression if the ''prog_probability'' is greater than 0.5, however
-      patients with a higher progression probability (closer to 1) are more likely
-      to have progression.'
+    field_note: 'Indication if progression is present in radiology report impression,
+      based on PROGRESSION_PROBABILITY: ''No'' (< 0.2), ''Indeterminate'' (0.2-0.8),
+      or ''Yes'' (> 0.8). Reports with a higher progression probability (closer to
+      1) are more likely to have progression.'
     nlp_derived: true
   PROGRESSION_PROBABILITY:
     field_name: PROGRESSION_PROBABILITY
@@ -74,6 +73,6 @@ columns:
   STYLE_COLOR:
     field_name: STYLE_COLOR
     field_label: 'Style Color (Progression) '
-    field_note: Hex color for progression. Green indicates 'Improving or Stable' and
-      red indicates 'Progressing or Mixed'
+    field_note: 'Hex color for progression by PROGRESSION_PROBABILITY: #2AA02B (<
+      0.2), #bfe2bf (0.2-0.5), #f2bebe (0.5-0.8), #D62727 (> 0.8)'
     nlp_derived: false
