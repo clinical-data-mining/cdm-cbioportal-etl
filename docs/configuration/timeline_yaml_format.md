@@ -166,7 +166,7 @@ output_filename: data_timeline_treatment
 Generated outputs:
 
 - Databricks volume PHI file: `{output_filename}_phi.tsv`
-- Local deidentified file: `{output_filename}.txt`
+- Local deidentified file: `{output_filename}.txt`, or `{output_filename}_1.txt` … `_N.txt` with `output_file_parts`
 
 ### `patient_or_sample`
 
@@ -178,6 +178,21 @@ Typical usage:
 
 - most timeline files are `patient`
 - use `sample` only when the timeline rows are fundamentally sample-specific
+
+### `output_file_parts`
+
+- Optional, default `1`
+- Splits the deidentified output into `{output_filename}_1.txt` … `_N.txt` instead of `{output_filename}.txt`
+- Use it when one file is too large for the cBioPortal importer, which builds each timeline file in a single buffer capped at 2 GB
+- Each patient goes in one part, chosen by a stable hash of `PATIENT_ID`, so a patient is in the same part in every cohort and the cross-cohort timeline merge (which combines files by name) still works
+- The Databricks volume PHI file and table are not split
+- Changing `N` later leaves the old part files in the output directory; remove them by hand
+
+Example:
+
+```yaml
+output_file_parts: 6
+```
 
 ### `output_table`
 

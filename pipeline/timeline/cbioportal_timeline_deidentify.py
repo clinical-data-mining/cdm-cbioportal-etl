@@ -47,6 +47,7 @@ Sample-level timeline (e.g., sequencing data):
 import argparse
 import sys
 import os
+import zlib
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import pandas as pd
@@ -339,6 +340,15 @@ def main():
         help="Databricks table name for output table (optional)"
     )
 
+    parser.add_argument(
+        "--output_file_parts",
+        action="store",
+        dest="output_file_parts",
+        type=int,
+        default=1,
+        help="Split the deidentified output by patient into this many files, {name}_1.txt to {name}_N.txt"
+    )
+
     args = parser.parse_args()
 
     # Parse comma-separated columns list
@@ -550,8 +560,18 @@ def main():
 
     print(f'Final deidentified rows: {len(df_deid_f)}')
 
-    print(f'\nSaving deidentified version to: {args.fname_output_gpfs}')
-    df_deid_f.to_csv(args.fname_output_gpfs, sep='\t', index=False)
+    if args.output_file_parts == 1:
+        print(f'\nSaving deidentified version to: {args.fname_output_gpfs}')
+        df_deid_f.to_csv(args.fname_output_gpfs, sep='\t', index=False)
+    else:
+        # The importer loads each file in one buffer capped at 2 GB. A stable hash puts a
+        # patient in the same part in every cohort, so the cross-cohort merge stays per patient.
+        part = df_deid_f['PATIENT_ID'].map(lambda p: zlib.crc32(p.encode()) % args.output_file_parts)
+        base = args.fname_output_gpfs.removesuffix('.txt')
+        for i in range(args.output_file_parts):
+            fname = f'{base}_{i + 1}.txt'
+            print(f'\nSaving deidentified part to: {fname}')
+            df_deid_f[part == i].to_csv(fname, sep='\t', index=False)
 
     print('\n' + '=' * 80)
     print('DEIDENTIFICATION COMPLETE')
