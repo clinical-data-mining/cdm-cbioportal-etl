@@ -49,6 +49,7 @@ The batch script uses these fields directly:
 - `source_table_dev`
 - `output_filename`
 - `patient_or_sample`
+- `truncate_by_death_date` (optional)
 - `output_table.catalog`
 - `output_table.schema`
 - the ordered keys of `columns`
@@ -178,6 +179,17 @@ Typical usage:
 
 - most timeline files are `patient`
 - use `sample` only when the timeline rows are fundamentally sample-specific
+
+### `truncate_by_death_date`
+
+- Optional, defaults to `false`. Only an unquoted `true` turns it on.
+- When `true`, the batch script passes `--truncate_by_death_date` to the deidentification script
+- Applies to deceased patients only. Living patients' dates are never changed.
+- `STOP_DATE` after the date of death is clipped to the date of death. `START_DATE` is never moved.
+- Events that start after the date of death are data errors: they are dropped from the deidentified file and counted in the log (the PHI table keeps the raw dates)
+- Comparisons are by calendar day, so events on the day of death are kept
+
+Currently enabled for `treatment` only.
 
 ### `output_table`
 
