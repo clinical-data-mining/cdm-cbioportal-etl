@@ -61,7 +61,7 @@ COL_OS_DATE = 'OS_DATE'
 COL_ID = 'MRN'
 
 # Fixed table names (configured upstream)
-FNAME_DEMO = 'cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics'
+FNAME_DEMO = 'cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics'
 FNAME_DEID = 'cdsi_prod.cdm_idbw_impact_pipeline_prod.timeline_anchor_dates'
 
 

@@ -11,7 +11,7 @@ from msk_cdm.databricks import DatabricksAPI
 
 
 ## Constants
-TABLE_DEMO = 'cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics'
+TABLE_DEMO = 'cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics'
 col_keep = ['MRN', 'MRN_CREATE_DTE', 'PLA_LAST_CONTACT_DTE', 'PT_DEATH_DTE']
 col_order = ['MRN', 'START_DATE', 'STOP_DATE', 'EVENT_TYPE', 'SUBTYPE', 'SOURCE']
 rep_dict = {

@@ -41,8 +41,8 @@ summary_id: demographics              # Unique identifier
 patient_or_sample: patient            # 'patient' or 'sample' level
 
 # Source Tables
-source_table_prod: cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics
-source_table_dev: cdsi_dev.cdm_impact_pipeline_dev.t01_epic_ddp_demographics
+source_table_prod: cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics
+source_table_dev: cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics
 
 # Data Extraction
 key_column: MRN                       # Column to join with anchor dates

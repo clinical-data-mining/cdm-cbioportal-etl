@@ -15,7 +15,7 @@ from msk_cdm.data_processing import (
 
 COLS_OS = ['DMP_ID', 'OS_MONTHS', 'OS_STATUS']
 COL_P_ID = 'PATIENT_ID'
-TABLE_DEMO = 'cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics'
+TABLE_DEMO = 'cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics'
 table_anchor_dates = 'cdsi_eng_phi.cdm_eng_cbioportal_etl.timeline_anchor_dates'
 COL_ANCHOR_DATE = 'DATE_TUMOR_SEQUENCING'
 
