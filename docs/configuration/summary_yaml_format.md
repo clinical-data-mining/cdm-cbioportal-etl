@@ -238,8 +238,8 @@ Rules:
 Example:
 
 ```yaml
-source_table_prod: cdsi_eng_phi.cdm_eng_pathology_report_segmentation.table_summary_pdl1_sample
-source_table_dev: cdsi_eng_phi.cdm_eng_pathology_report_segmentation.table_summary_pdl1_sample
+source_table_prod: cdsi_eng_phi.cdm_eng_pathology_report_segmentation.mart_summary_pdl1_sample
+source_table_dev: cdsi_eng_phi.cdm_eng_pathology_report_segmentation.mart_summary_pdl1_sample
 ```
 
 ### `key_column`
