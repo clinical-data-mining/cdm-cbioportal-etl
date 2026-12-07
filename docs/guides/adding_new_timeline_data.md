@@ -116,7 +116,7 @@ Create `config/timelines/your_timeline.yaml` following the template above.
 - Choose appropriate `EVENT_TYPE`
 - Determine if `SUBTYPE` is needed (sub-categories within EVENT_TYPE)
 - Decide which metadata columns to include
-- Consider if date truncation by OS_DATE is needed
+- Consider whether `truncate_by_death_date: true` is needed (currently `treatment` only)
 
 ### Step 4: Run Batch Deidentification
 
@@ -153,7 +153,7 @@ Check both outputs:
 
 ### Date Truncation
 
-Use `--truncate_by_os_date` flag to ensure events don't extend beyond patient's last known date:
+Use `--truncate_by_death_date` flag to ensure events don't extend beyond a deceased patient's date of death:
 
 **When to use:**
 - ✅ Medications (treatments shouldn't extend past death)

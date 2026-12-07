@@ -22,7 +22,7 @@ This directory contains scripts for deidentifying timeline data from various dom
 - `--fname_output_volume`: Output path for PHI version (Databricks volume)
 - `--fname_output_gpfs`: Output path for deidentified version (GPFS)
 - `--columns_cbio`: Comma-separated list of cBioPortal columns
-- `--truncate_by_os_date`: Flag to enable date truncation
+- `--truncate_by_death_date`: Flag to enable date truncation
 
 ## Usage
 
@@ -36,7 +36,7 @@ python pipeline/timeline/cbioportal_timeline_deidentify.py \
   --fname_output_volume=/Volumes/cdsi_prod/path/data_timeline_treatment_phi.tsv \
   --fname_output_gpfs=/gpfs/path/data_timeline_treatment.txt \
   --columns_cbio="PATIENT_ID,START_DATE,STOP_DATE,EVENT_TYPE,SUBTYPE,TREATMENT_TYPE,AGENT,RX_INVESTIGATIVE" \
-  --truncate_by_os_date
+  --truncate_by_death_date
 ```
 
 ### Via Bash Script
@@ -55,7 +55,7 @@ bash pipeline/bash/bash_timeline_deid_generic.sh \
   --fname_output_volume=/Volumes/cdsi_prod/path/data_timeline_treatment_phi.tsv \
   --fname_output_gpfs=/gpfs/path/data_timeline_treatment.txt \
   --columns_cbio="PATIENT_ID,START_DATE,STOP_DATE,EVENT_TYPE,SUBTYPE,TREATMENT_TYPE,AGENT,RX_INVESTIGATIVE" \
-  --truncate_by_os_date
+  --truncate_by_death_date
 ```
 
 **Bash Script Arguments:**
@@ -80,23 +80,21 @@ bash pipeline/bash/bash_timeline_deid_generic.sh \
   --fname_output_volume=/Volumes/cdsi_prod/cdm_idbw_impact_pipeline_prod/epic_testing/mskimpact/data_timeline_treatment_phi.tsv \
   --fname_output_gpfs=/gpfs/mindphidata/cdm_repos/prod/data/cdm-data/mskimpact/data_timeline_treatment.txt \
   --columns_cbio="PATIENT_ID,START_DATE,STOP_DATE,EVENT_TYPE,SUBTYPE,TREATMENT_TYPE,AGENT,RX_INVESTIGATIVE" \
-  --truncate_by_os_date
+  --truncate_by_death_date
 ```
 
 ## Date Truncation
 
-The `--truncate_by_os_date` flag controls whether dates are truncated to not exceed the patient's OS_DATE:
+The `--truncate_by_death_date` flag truncates dates at the date of death. It applies to deceased patients only; living patients are never changed.
 
 - **With flag**:
-  - `START_DATE > OS_DATE` → `START_DATE = OS_DATE`
-  - `STOP_DATE > OS_DATE` → `STOP_DATE = OS_DATE`
+  - `STOP_DATE` after date of death → `STOP_DATE` = date of death (only when the event starts on or before death)
+  - `START_DATE` is never moved
+  - `START_DATE` after date of death → row dropped from the deidentified output and logged as a data error
+  - Comparisons are by calendar day
 - **Without flag**: Dates are not modified
 
-**When to use:**
-- **Medications**: YES (use `--truncate_by_os_date`)
-- **Labs**: Depends on use case
-- **Imaging**: Depends on use case
-- **Diagnoses**: Probably not needed
+**When to use:** currently enabled for `treatment` only.
 
 ## Processing Steps
 
@@ -108,7 +106,7 @@ Each timeline deidentification script follows these steps:
 4. Load timeline raw data from Databricks
 5. Validate date parsing (check for coercion errors)
 6. Merge all data together
-7. Optionally truncate dates by OS_DATE
+7. Optionally truncate dates by date of death (deceased patients only)
 8. Calculate deidentified dates (days from anchor)
 9. Save PHI version to Databricks volume
 10. Save deidentified version to GPFS
@@ -146,7 +144,7 @@ bash pipeline/bash/bash_timeline_deid_generic.sh \
   --fname_output_volume=/Volumes/path/data_timeline_treatment_phi.tsv \
   --fname_output_gpfs=/gpfs/path/data_timeline_treatment.txt \
   --columns_cbio="PATIENT_ID,START_DATE,STOP_DATE,EVENT_TYPE,SUBTYPE,TREATMENT_TYPE,AGENT,RX_INVESTIGATIVE" \
-  --truncate_by_os_date
+  --truncate_by_death_date
 ```
 
 **Labs:**

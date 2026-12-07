@@ -130,7 +130,7 @@ Each YAML defines:
 
 - **`cbioportal_timeline_batch_deidentify.py`**
   - Input: YAML configs, sample list, anchor dates
-  - Processing: Deidentify dates, truncate by OS_DATE, filter to cohort samples
+  - Processing: Deidentify dates, truncate by date of death, filter to cohort samples
   - Output: PHI files (volume) + deidentified files (local)
 
 ### 3. Library Layer
@@ -195,7 +195,7 @@ Core classes and utilities:
 4. Anchor Date Merge
    ↓ (calculate days from anchor)
 5. Deidentified Dates
-   ↓ (optional: truncate by OS_DATE)
+   ↓ (optional: truncate by date of death)
 6. Date Truncation
    ↓ (dual write)
 7. PHI File (volume, for QC) + Deidentified File (local, for cBioPortal)
@@ -228,14 +228,16 @@ Deidentified:  36 (days)
 
 ### Date Truncation (Timeline Only)
 
-Optional truncation ensures events don't extend beyond patient's last known date:
+Truncation (deceased patients only) ensures events don't extend beyond the date of death:
 
 ```
-if STOP_DATE > OS_DATE:
-    STOP_DATE = OS_DATE
+if START_DATE > DEATH_DATE:   # data error
+    drop row
+elif STOP_DATE > DEATH_DATE:
+    STOP_DATE = DEATH_DATE
 ```
 
-Use `--truncate_by_os_date` flag for medications, optional for other timelines.
+Turned on with `truncate_by_death_date: true` in a timeline YAML (currently `treatment` only).
 
 ## Output Format
 
