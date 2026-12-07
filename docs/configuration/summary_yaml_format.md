@@ -144,8 +144,8 @@ summary YAMLs define what columns get added
 summary_id: demographics
 patient_or_sample: patient
 
-source_table_prod: cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics
-source_table_dev: cdsi_prod.cdm_impact_pipeline_prod.t01_epic_ddp_demographics
+source_table_prod: cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics
+source_table_dev: cdsi_eng_phi.cdm_eng_demographics.mart_epic_ddp_demographics
 
 key_column: MRN
 
