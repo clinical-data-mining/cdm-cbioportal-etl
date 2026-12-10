@@ -55,10 +55,9 @@ columns:
   PROGRESSION:
     field_name: PROGRESSION
     field_label: Cancer Progression
-    field_note: 'Indication if progression is present in clinical note, based on
-      PROGRESSION_PROBABILITY: ''No'' (< 0.2), ''Indeterminate'' (0.2-0.8), or ''Yes''
-      (> 0.8). Notes with a higher progression probability (closer to 1) are more
-      likely to have progression.'
+    field_note: 'Indication if progression is present in clinical note: ''Yes'' when
+      PROGRESSION_PROBABILITY is above 0.5, otherwise ''No''. Notes with a higher
+      progression probability (closer to 1) are more likely to have progression.'
     nlp_derived: true
   PROGRESSION_PROBABILITY:
     field_name: PROGRESSION_PROBABILITY
