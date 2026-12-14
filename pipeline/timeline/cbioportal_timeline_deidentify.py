@@ -48,10 +48,12 @@ Sample-level timeline (e.g., sequencing data):
 import argparse
 import sys
 import os
+import time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import pandas as pd
 
+from databricks.sdk.errors import InternalError
 from msk_cdm.databricks import DatabricksAPI
 from msk_cdm.data_processing import mrn_zero_pad
 from lib.utils import constants, detect_header_row_count
@@ -530,13 +532,22 @@ def main():
         }
         print(f'Creating Databricks table: {args.catalog}.{args.schema}.{args.table_name}')
 
-    obj_dbx.write_db_obj(
-        df=df_f,
-        volume_path=args.fname_output_volume,
-        sep='\t',
-        overwrite=True,
-        dict_database_table_info=dict_database_table_info
-    )
+    # Large uploads sometimes fail with a 500 and then succeed; each call builds a fresh buffer
+    for wait_seconds in (30, 60, None):
+        try:
+            obj_dbx.write_db_obj(
+                df=df_f,
+                volume_path=args.fname_output_volume,
+                sep='\t',
+                overwrite=True,
+                dict_database_table_info=dict_database_table_info
+            )
+            break
+        except InternalError as e:
+            if wait_seconds is None:
+                raise
+            print(f'Upload to {args.fname_output_volume} failed ({e}); retrying in {wait_seconds}s')
+            time.sleep(wait_seconds)
 
     # =========================================================================
     # 10. Create deidentified version and save to GPFS
