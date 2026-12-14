@@ -108,7 +108,7 @@ Each timeline deidentification script follows these steps:
 6. Merge all data together
 7. Optionally truncate dates by date of death (deceased patients only)
 8. Calculate deidentified dates (days from anchor)
-9. Save PHI version to Databricks volume
+9. Save PHI version to Databricks volume (retried twice, after 30 and 60 seconds, on a Databricks 500 error)
 10. Save deidentified version to GPFS
 
 ## Output Files
